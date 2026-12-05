@@ -1,0 +1,43 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:1.37.5
+    container_name: vaultwarden
+    restart: unless-stopped
+    volumes:
+      - ./data/vaultwarden:/data:Z   # :Z 让 Docker 自动处理 SELinux 标签
+    environment:
+      TZ: Asia/Shanghai
+      SIGNUPS_ALLOWED: "false"   # 注册完自己的账号后改成 false
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  openlist:
+    image: swr.cn-north-4.myhuaweicloud.com/ddn-k8s/docker.io/openlistteam/openlist:latest
+    container_name: openlist
+    restart: unless-stopped
+    user: "0:0"
+    ports:
+      - "5244:5244"
+    volumes:
+      - ./data/openlist:/opt/openlist/data:Z
+    environment:
+      TZ: Asia/Shanghai
+      UMASK: "022"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5244/ping"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8443:8443"   # 仍只绑本机，走 SSH 隧道
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - ./data/caddy:/data:Z
