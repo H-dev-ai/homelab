@@ -27,7 +27,7 @@ services:
       TZ: Asia/Shanghai
       UMASK: "022"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:5244/ping"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:5244/ping"]
       interval: 30s
       timeout: 5s
       retries: 3
