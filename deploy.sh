@@ -14,7 +14,7 @@ docker compose version >/dev/null || fail "缺少 docker compose 插件"
 command -v git >/dev/null || fail "未安装git"
 [ -f compose.yaml ] || fail "当前目录缺少 compose.yaml"
 
-if git remote | grep -q;then
+if git remote | grep -q .;then
 	log "拉取最新配置"
 	git pull --ff-only || fail "git pull 失败,请手动处理冲突后重试"
 else
@@ -44,8 +44,11 @@ wait_health vaultwarden
 wait_health openlist
 
 # ---------- 5. 端到端验证 ----------
-curl -kf -s -o /dev/null https://127.0.0.1:8443/api/config \
+curl -kf -s -o /dev/null --resolve vault.home.arpa:8443:127.0.0.1 \
+    https://vault.home.arpa:8443/api/config \
     || fail "Caddy → Vaultwarden 链路不通"
+
+
 curl -f -s -o /dev/null http://127.0.0.1:5244/ping \
     || fail "OpenList 端口无响应"
 
