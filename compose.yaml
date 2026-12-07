@@ -7,6 +7,7 @@ services:
       - ./data/vaultwarden:/data:Z   # :Z 让 Docker 自动处理 SELinux 标签
     environment:
       TZ: Asia/Shanghai
+      DOMAIN: "https://vault.home.arpa:8443"
       SIGNUPS_ALLOWED: "false"   # 注册完自己的账号后改成 false
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:80/"]
@@ -41,3 +42,9 @@ services:
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
       - ./data/caddy:/data:Z
+        
+  notes-api:
+    image: notes-api:0.1.0
+    container_name: notes-api
+    restart: unless-stopped
+    env_file: .env.notes

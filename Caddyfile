@@ -1,4 +1,9 @@
 https://vault.home.arpa:8443 {
     tls internal
-    reverse_proxy vaultwarden:80
+    handle_path /notes/* {
+        reverse_proxy notes-api:5000
+    }
+    handle {
+        reverse_proxy vaultwarden:80
+    }
 }
